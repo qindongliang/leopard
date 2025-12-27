@@ -733,12 +733,21 @@ export default class Renderer {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
+    // Filter out fully transparent sprites (ghost >= 100) - they shouldn't intercept clicks
+    // This matches Scratch behavior where invisible sprites don't block clicks
+    const clickableSprites = sprites.filter((sprite) => {
+      if ("effects" in sprite && sprite.effects.ghost >= 100) {
+        return false;
+      }
+      return true;
+    });
+
     const spriteIndices = new Map<Sprite | Stage, number>();
-    for (let i = 0; i < sprites.length; i++) {
-      spriteIndices.set(sprites[i], i);
+    for (let i = 0; i < clickableSprites.length; i++) {
+      spriteIndices.set(clickableSprites[i], i);
     }
 
-    this._renderLayers(new Set(sprites), {
+    this._renderLayers(new Set(clickableSprites), {
       effectMask: ~effectBitmasks.ghost,
       drawMode: ShaderManager.DrawModes.SPRITE_ID,
       // let's not use indexOf here--that would be O(n^2)
@@ -760,7 +769,7 @@ export default class Renderer {
 
     const index = colorToId(hoveredPixel);
     if (index === -1) return null;
-    return sprites[index];
+    return clickableSprites[index];
   }
 
   public checkPointCollision(

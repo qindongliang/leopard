@@ -6,7 +6,13 @@ export default class Costume {
   public resolution: 2 | 1;
   public center: { x: number; y: number };
 
-  public constructor(name: string, url: string, center = { x: 0, y: 0 }) {
+  public constructor(
+    name: string,
+    url: string,
+    options: { x?: number; y?: number; resolution?: 1 | 2 } = {}
+  ) {
+    const { x = 0, y = 0, resolution } = options;
+
     this.name = name;
     this.url = url;
 
@@ -16,9 +22,10 @@ export default class Costume {
 
     // TODO: this is super janky, but fixing this fully requires restructuring costume loading
     this.isBitmap = !this.url.match(/\.svg/);
-    this.resolution = this.isBitmap ? 2 : 1;
+    // Use provided resolution, or default based on file type
+    this.resolution = resolution ?? (this.isBitmap ? 2 : 1);
 
-    this.center = center;
+    this.center = { x, y };
   }
 
   public get width(): number {
